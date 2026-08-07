@@ -1,0 +1,50 @@
+# Earth Care Network — Documentation
+
+> Agent-native infrastructure for the regenerative economy: a public directory of mission-aligned businesses, a full CRM + automation workspace, and Jaguar — a proactive, consultative AI growth partner that finds aligned buyers, talent, and capital using live buying signals. Every AI action is metered in credits at real cost-plus. Hosted = managed credits only; BYOK is a self-host/Community-edition capability. Two doors over one source of truth: a Business door (value/outcomes) and a Developer door (MCP/API/data model), sharing one Concepts glossary.
+
+## For business
+- [What ECN does for you](https://docs.earthcare.network/business/overview): The energy-return value prop — point your time at prospects most likely to convert.
+- [Outcomes & case studies](https://docs.earthcare.network/business/outcomes): TerraLux (book consults) and 5D (find investors) outcome flows.
+- [How prospecting works (plain English)](https://docs.earthcare.network/business/how-it-works): Consult → ICP → signals → Prospect Score + why-now → you approve.
+- [Trust & transparency](https://docs.earthcare.network/business/trust): Open core, cost-plus pricing, human-approved outreach, portable data.
+- [What it costs](https://docs.earthcare.network/business/pricing): Usage-based cost-plus credits; or self-host for $0 to ECN.
+
+## For ambassadors
+- [Become an ambassador](https://docs.earthcare.network/ambassadors/overview): Bring regenerative businesses into the network; the right-way ethos; how you earn.
+- [Conversation playbook](https://docs.earthcare.network/ambassadors/conversations): A 4-step conversation arc + thought-joggers by business type (farm/CSA, green builder, solar, landscaper, eco retail, eco-lodge, wellness, B-Corp) for starting and leading owner conversations.
+- [Earn with AI](https://docs.earthcare.network/ambassadors/earn-with-ai): Referral wizard + refer_business/invite_owner_to_claim to find genuine fit and draft honest, reviewed invites.
+- [Getting paid](https://docs.earthcare.network/ambassadors/getting-paid): Tracking, commission lifecycle, tiers, Stripe Connect payouts.
+
+## Shared concepts
+- [Concepts & glossary](https://docs.earthcare.network/concepts/glossary): Shared vocabulary (buying signal, Prospect Score, managed credits, values alignment, affiliate/commission/tier) used across business, affiliate, and developer docs.
+
+## Get started (developers)
+- [Introduction](https://docs.earthcare.network/index): The two-door hub — business value and developer reference.
+- [Architecture](https://docs.earthcare.network/get-started/architecture): Layers 0–3 and the sacred AI Gateway that meters every call.
+- [Authentication](https://docs.earthcare.network/get-started/authentication): REST tokens (`Token …`) and MCP keys (`ecn_mcp_…`).
+- [Quickstart](https://docs.earthcare.network/get-started/quickstart): Connect Claude Code and run a prospecting search in <5 min.
+
+## MCP
+- [Overview](https://docs.earthcare.network/mcp/overview): What/why, endpoint, generic remote setup.
+- [Connect Claude Code](https://docs.earthcare.network/mcp/connect-claude-code): `claude mcp add --transport http`.
+- [Connect Cursor](https://docs.earthcare.network/mcp/connect-cursor): `.cursor/mcp.json`.
+- [Official connectors](https://docs.earthcare.network/mcp/connectors): Claude connector + ChatGPT app — OAuth roadmap.
+- [Tools reference](https://docs.earthcare.network/mcp/tools): All 44 tools, grouped, with example prompts.
+- [Sample prompts](https://docs.earthcare.network/mcp/sample-prompts): Multi-step prompts by use case.
+- [Rate limits](https://docs.earthcare.network/mcp/rate-limits): Credit budgets, not RPS throttling.
+- [Security](https://docs.earthcare.network/mcp/security): Org scoping, key handling, approval-gated sends.
+
+## Concepts & recipes
+- [Prospecting engine](https://docs.earthcare.network/guides/prospecting-engine): Consult → ICP → web search → mine signals → Prospect Score (fit + recency-decayed intent, +why-now/next-action) → resolve/enrich → outreach.
+- [Metering & credits](https://docs.earthcare.network/guides/metering-credits): Cost-plus credits; managed keys; no hosted BYOK.
+- [Recipe: investors (B2B)](https://docs.earthcare.network/guides/recipe-5d-ventures): 5D Ventures flagship.
+- [Recipe: homeowners (B2C)](https://docs.earthcare.network/guides/recipe-terralux): TerraLux pilot.
+- [Automation](https://docs.earthcare.network/guides/automation): Graph workflows, triggers, approval gates.
+
+## API & data model
+- [REST API](https://docs.earthcare.network/api-reference/introduction): Token-auth JSON API under /api/v1/.
+- [Data model overview](https://docs.earthcare.network/data-model/overview): Business + Organization hubs, conventions, ERD.
+
+## Self-host
+- [Environments](https://docs.earthcare.network/self-host/environments): Local/test/prod, deployment mode.
+- [BYOK & self-host](https://docs.earthcare.network/self-host/byok): Bring-your-own-key in the Community edition.
