@@ -1,0 +1,557 @@
+openapi: 3.0.3
+info:
+  title: Earth Care Network API
+  version: "v1"
+  description: >
+    REST API for the Earth Care Network platform — directory, CRM, context,
+    metering/credits, and the prospecting engine.
+
+
+    This is a **curated** reference covering the headline endpoints with accurate
+    paths, methods, auth, and representative request/response bodies. ECN's API is
+    largely function-based (DRF `@api_view`/`APIView` without serializers), so the
+    raw drf-spectacular dump is sparse today; as the v2 refactor migrates views to
+    serializer-backed generics, this file is superseded by the generated schema
+    (`manage.py spectacular --settings ecn.settings_docs`). See
+    https://docs.earthcare.network for guides and the MCP surface.
+servers:
+  - url: https://earthcare.network/api/v1
+    description: Production
+  - url: https://test.earthcare.network/api/v1
+    description: Test
+  - url: http://localhost:8000/api/v1
+    description: Local
+security:
+  - TokenAuth: []
+tags:
+  - name: Auth
+    description: Authentication and the current user.
+  - name: Directory
+    description: The public directory of regenerative businesses.
+  - name: Context
+    description: AI-ready Context Packs.
+  - name: CRM
+    description: Contacts, deals, and tasks.
+  - name: AI
+    description: Metered AI execution through the gateway.
+  - name: Credits
+    description: Wallet, rate cards, and the usage ledger.
+  - name: Prospecting
+    description: Go-to-market profiles and lead discovery with buying signals.
+  - name: MCP
+    description: MCP API key management.
+  - name: Automation
+    description: Workflow automation.
+components:
+  securitySchemes:
+    TokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: "DRF user token. Format: `Token <token>`"
+  parameters:
+    OrgId:
+      name: organization_id
+      in: query
+      required: true
+      schema: { type: string, format: uuid }
+      description: "Your organization UUID. Workspace endpoints are org-scoped — supply this as a query param (writes also accept it in the body). Find it via GET /auth/me/ → organizations[].id."
+  schemas:
+    Error:
+      type: object
+      properties:
+        detail: { type: string }
+    Paginated:
+      type: object
+      properties:
+        count: { type: integer }
+        next: { type: string, nullable: true, format: uri }
+        previous: { type: string, nullable: true, format: uri }
+        results: { type: array, items: { type: object } }
+    CreditWallet:
+      type: object
+      properties:
+        organization_id: { type: string, format: uuid }
+        organization_name: { type: string }
+        balance: { type: string, example: "142.50", description: "Credits (1 credit = $0.10)" }
+        reserved: { type: string, example: "0.00" }
+        currency: { type: string, example: "CREDITS" }
+        monthly_credit_cap: { type: string, nullable: true, example: "1000.00" }
+        ai_paused: { type: boolean }
+    ChatMessage:
+      type: object
+      required: [role, content]
+      properties:
+        role: { type: string, enum: [user, assistant] }
+        content: { type: string }
+    Business:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        slug: { type: string }
+        name: { type: string }
+        description: { type: string }
+        website: { type: string, format: uri }
+        city: { type: string }
+        country: { type: string }
+        status:
+          type: string
+          enum: [seeded, nominated, claimed, verified, suspended]
+    GtmLead:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        first_name: { type: string }
+        last_name: { type: string }
+        company: { type: string }
+        title: { type: string }
+        fit_score: { type: number }
+        intent_score: { type: integer, minimum: 0, maximum: 100 }
+        intent_signals:
+          type: array
+          items:
+            type: object
+            properties:
+              source: { type: string }
+              platform: { type: string }
+              post_url: { type: string, format: uri }
+              snippet: { type: string }
+        stage: { type: string, enum: [discovered, shortlisted, archived] }
+paths:
+  /health/:
+    get:
+      tags: [Auth]
+      summary: Health check
+      description: Returns service health. No authentication required.
+      security: []
+      responses:
+        "200": { description: Service is healthy }
+  /auth/login/:
+    post:
+      tags: [Auth]
+      summary: Log in
+      description: Authenticate with email + password and receive a DRF token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+        "400": { description: Invalid credentials, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /auth/register/:
+    post:
+      tags: [Auth]
+      summary: Register
+      description: Create an account. Accepts optional invite / ownership-claim tokens.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, format: password }
+                name: { type: string }
+                invite_token: { type: string }
+      responses:
+        "201": { description: Created }
+  /auth/me/:
+    get:
+      tags: [Auth]
+      summary: Current user
+      responses:
+        "200": { description: The authenticated user's profile }
+        "401": { description: Not authenticated }
+  /businesses/:
+    get:
+      tags: [Directory]
+      summary: List businesses
+      description: Search and filter the public directory.
+      security: []
+      parameters:
+        - { name: q, in: query, schema: { type: string }, description: Full-text query }
+        - { name: category, in: query, schema: { type: string }, description: Category slug }
+        - { name: tag, in: query, schema: { type: string }, description: Tag slug }
+        - { name: badge, in: query, schema: { type: string } }
+        - { name: ethics, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: A page of businesses
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Paginated" }
+  /businesses/{slug}/:
+    get:
+      tags: [Directory]
+      summary: Get business profile
+      security: []
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Business detail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Business" }
+        "404": { description: Not found }
+  /search/suggest/:
+    get:
+      tags: [Directory]
+      summary: Typeahead search
+      security: []
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Suggestions }
+  /stats/:
+    get:
+      tags: [Directory]
+      summary: Directory stats
+      security: []
+      responses:
+        "200": { description: Aggregate directory statistics }
+  /context/{slug}/:
+    get:
+      tags: [Context]
+      summary: Get Context Pack
+      description: The public, AI-ready Context Pack for a business.
+      security: []
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { description: Context Pack payload + modules + provenance }
+  /context/{slug}/refresh/:
+    post:
+      tags: [Context]
+      summary: Refresh Context Pack
+      description: Recompile the Context Pack. Metered.
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+      responses:
+        "202": { description: Refresh enqueued / completed }
+        "402": { description: Over budget (preflight rejected) }
+  /crm/contacts/:
+    get:
+      tags: [CRM]
+      summary: List contacts
+      responses:
+        "200": { description: A page of contacts, content: { application/json: { schema: { $ref: "#/components/schemas/Paginated" } } } }
+    post:
+      tags: [CRM]
+      summary: Create contact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, name]
+              properties:
+                organization_id: { type: string, format: uuid, description: "Your org UUID (GET /auth/me/)" }
+                name: { type: string }
+                email: { type: string, format: email }
+                phone: { type: string }
+                tags: { type: array, items: { type: string } }
+      responses:
+        "201": { description: Created }
+  /crm/contacts/{id}/:
+    get:
+      tags: [CRM]
+      summary: Get contact
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: Contact detail }
+        "404": { description: Not found }
+  /crm/deals/:
+    get:
+      tags: [CRM]
+      summary: List deals
+      responses:
+        "200": { description: A page of deals }
+    post:
+      tags: [CRM]
+      summary: Create deal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, title]
+              properties:
+                organization_id: { type: string, format: uuid }
+                title: { type: string }
+                stage: { type: string, enum: [lead, qualified, proposal, won, lost] }
+                value: { type: number }
+      responses:
+        "201": { description: Created }
+  /crm/tasks/:
+    get:
+      tags: [CRM]
+      summary: List tasks
+      responses:
+        "200": { description: A page of tasks }
+    post:
+      tags: [CRM]
+      summary: Create task
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, title]
+              properties:
+                organization_id: { type: string, format: uuid }
+                title: { type: string }
+                due: { type: string, format: date-time }
+      responses:
+        "201": { description: Created }
+  /ai/run/:
+    post:
+      tags: [AI]
+      summary: Run a metered AI action
+      description: >
+        Execute an AI action through the gateway. Resolves credentials, preflights
+        cost against the rate card and budgets, executes, then meters a UsageEvent
+        and records a CreditTransaction.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, feature, model, messages]
+              properties:
+                organization_id: { type: string, format: uuid }
+                feature: { type: string, example: outreach_draft }
+                provider: { type: string, example: openrouter }
+                model: { type: string, example: anthropic/claude-haiku }
+                messages:
+                  type: array
+                  items: { $ref: "#/components/schemas/ChatMessage" }
+                max_tokens: { type: integer, default: 1024, minimum: 1, maximum: 128000 }
+                temperature: { type: number, default: 0.7, minimum: 0, maximum: 2 }
+                max_credits: { type: string, nullable: true, description: Per-action cap override }
+      responses:
+        "200":
+          description: Result + metering
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  content: { type: string }
+                  usage_event_id: { type: string, format: uuid }
+                  credits: { type: string }
+                  input_tokens: { type: integer }
+                  output_tokens: { type: integer }
+                  model: { type: string }
+                  provider: { type: string }
+        "402": { description: Over budget — rejected at preflight }
+  /ai/estimate/:
+    post:
+      tags: [AI]
+      summary: Preflight cost estimate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, feature, messages]
+              properties:
+                organization_id: { type: string, format: uuid }
+                feature: { type: string }
+                provider: { type: string }
+                model: { type: string }
+                messages:
+                  type: array
+                  items: { $ref: "#/components/schemas/ChatMessage" }
+                max_tokens: { type: integer, default: 1024 }
+      responses:
+        "200":
+          description: Estimated credits + tokens
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estimated_credits: { type: string }
+                  estimated_input_tokens: { type: integer }
+                  estimated_output_tokens: { type: integer }
+  /credits/wallet/:
+    get:
+      tags: [Credits]
+      summary: Get credit wallet
+      parameters:
+        - { name: organization_id, in: query, required: true, schema: { type: string, format: uuid }, description: "Your org UUID (see GET /auth/me/ → organizations[].id)" }
+      responses:
+        "200":
+          description: Wallet balance + limits
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CreditWallet" }
+        "400": { description: organization_id query param is required }
+  /credits/rate-cards/:
+    get:
+      tags: [Credits]
+      summary: List rate cards
+      description: Per-feature preflight pricing (the real charge is cost-plus).
+      responses:
+        "200": { description: Rate cards }
+  /credits/transactions/:
+    get:
+      tags: [Credits]
+      summary: Credit transaction ledger
+      responses:
+        "200": { description: Immutable transaction history (GRANT/TOPUP/SPEND/REFUND) }
+  /credits/usage/:
+    get:
+      tags: [Credits]
+      summary: Usage events
+      description: "The immutable per-action AI usage log (tokens, feature, model, credits). Note: real provider cost_usd is internal and not exposed by this endpoint."
+      responses:
+        "200": { description: Usage events }
+  /gtm/profiles/:
+    get:
+      tags: [Prospecting]
+      summary: List GTM profiles
+      responses:
+        "200": { description: GTM profiles }
+  /gtm/profiles/provision/:
+    post:
+      tags: [Prospecting]
+      summary: Provision a GTM profile from a domain
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, domain]
+              properties:
+                organization_id: { type: string, format: uuid }
+                domain: { type: string, example: 5dventures.com }
+      responses:
+        "201": { description: "Profile created (status draft/researching)" }
+  /gtm/profiles/{id}/discover-leads/:
+    post:
+      tags: [Prospecting]
+      summary: Discover leads with buying signals
+      description: Run the Unified Prospecting Engine for this profile. Metered.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Ranked leads with intent signals
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/GtmLead" }
+        "402": { description: Over budget }
+  /gtm/profiles/{id}/leads/:
+    get:
+      tags: [Prospecting]
+      summary: List discovered leads
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200":
+          description: Leads with fit + intent scores and signal evidence
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/GtmLead" }
+  /gtm/profiles/{id}/draft-emails/:
+    post:
+      tags: [Prospecting]
+      summary: Draft outreach emails
+      description: Draft personalized, approval-gated outreach for discovered leads. Metered.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        "200": { description: "Draft emails (status DRAFT, held for approval)" }
+  /mcp/keys/:
+    post:
+      tags: [MCP]
+      summary: Create an MCP API key
+      description: Returns the `ecn_mcp_…` secret once. Scoped to one organization.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, name]
+              properties:
+                organization_id: { type: string, format: uuid }
+                name: { type: string, example: claude-code }
+      responses:
+        "201":
+          description: Key created (secret shown once)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string, format: uuid }
+                  name: { type: string }
+                  plaintext: { type: string, example: "ecn_mcp_…", description: "The full secret — shown ONCE, not retrievable later" }
+                  key_prefix: { type: string, example: "ecn_mcp_ab12" }
+                  endpoint: { type: string, format: uri, description: "The MCP endpoint to use this key against" }
+                  is_active: { type: boolean }
+                  created_at: { type: string, format: date-time }
+  /mcp/keys/{id}/:
+    delete:
+      tags: [MCP]
+      summary: Revoke an MCP API key
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: "#/components/parameters/OrgId" }
+      responses:
+        "204": { description: Revoked }
+  /automation/workflows/:
+    get:
+      tags: [Automation]
+      summary: List workflows
+      responses:
+        "200": { description: Workflows (DRAFT/LIVE/PAUSED/ARCHIVED) }
+    post:
+      tags: [Automation]
+      summary: Create workflow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [organization_id, name, trigger_type]
+              properties:
+                organization_id: { type: string, format: uuid }
+                name: { type: string }
+                trigger_type:
+                  type: string
+                  enum: [contact.created, deal.stage_changed, form.submitted, affiliate.conversion, ownership.claimed, guest.captured, ambassador.signed_up, tag.added, tag.removed, schedule.daily]
+      responses:
+        "201": { description: "Created (draft)" }

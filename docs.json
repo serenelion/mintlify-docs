@@ -1,58 +1,169 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Earth Care Network",
+  "description": "Agent-native infrastructure for the regenerative economy — directory, CRM, and a metered AI growth partner.",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#2F855A",
+    "light": "#48BB78",
+    "dark": "#22543D"
   },
   "favicon": "/favicon.svg",
+  "redirects": [
+    { "source": "/affiliates/overview", "destination": "/ambassadors/overview" },
+    { "source": "/affiliates/earn-with-ai", "destination": "/ambassadors/earn-with-ai" },
+    { "source": "/affiliates/getting-paid", "destination": "/ambassadors/getting-paid" }
+  ],
   "navigation": {
-    "pages": [
+    "tabs": [
       {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
+        "tab": "For business",
+        "groups": [
+          {
+            "group": "Start here",
+            "pages": [
+              "index",
+              "business/overview",
+              "business/how-it-works",
+              "business/outcomes",
+              "business/trust",
+              "business/pricing"
+            ]
+          },
+          {
+            "group": "Shared concepts",
+            "pages": [
+              "concepts/glossary"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "For ambassadors",
+        "groups": [
+          {
+            "group": "Be an ambassador",
+            "pages": [
+              "ambassadors/overview",
+              "ambassadors/conversations",
+              "ambassadors/earn-with-ai",
+              "ambassadors/getting-paid"
+            ]
+          },
+          {
+            "group": "Shared concepts",
+            "pages": [
+              "concepts/glossary"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "For developers",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "get-started/architecture",
+              "get-started/authentication",
+              "get-started/quickstart"
+            ]
+          },
+          {
+            "group": "Concepts",
+            "pages": [
+              "guides/prospecting-engine",
+              "guides/metering-credits",
+              "concepts/glossary"
+            ]
+          },
+          {
+            "group": "Recipes",
+            "pages": [
+              "guides/recipe-5d-ventures",
+              "guides/recipe-terralux",
+              "guides/automation"
+            ]
+          },
+          {
+            "group": "Self-host & develop",
+            "pages": [
+              "self-host/environments",
+              "self-host/deploy",
+              "self-host/byok"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "MCP",
+        "groups": [
+          {
+            "group": "Model Context Protocol",
+            "pages": [
+              "mcp/overview",
+              "mcp/connect-claude-code",
+              "mcp/connect-cursor",
+              "mcp/connectors",
+              "mcp/tools",
+              "mcp/sample-prompts",
+              "mcp/rate-limits",
+              "mcp/security"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "groups": [
+          {
+            "group": "Reference",
+            "pages": [
+              "api-reference/introduction"
+            ]
+          },
+          {
+            "group": "Endpoints",
+            "openapi": "api/openapi.yaml"
+          }
+        ]
+      },
+      {
+        "tab": "Data model",
+        "groups": [
+          {
+            "group": "Schema",
+            "pages": [
+              "data-model/overview",
+              "data-model/directory",
+              "data-model/crm",
+              "data-model/context",
+              "data-model/metering-billing",
+              "data-model/automation",
+              "data-model/enterprise-gtm"
+            ]
+          }
         ]
       }
     ]
   },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
   "navbar": {
     "links": [
       {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
+        "label": "Directory",
+        "href": "https://earthcare.network/explore"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "label": "Open workspace",
+      "href": "https://earthcare.network"
     }
-  },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
-    ]
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "github": "https://github.com/serenelion/ECN-Monorepo",
+      "website": "https://earthcare.network"
     }
   }
 }

@@ -1,33 +1,16 @@
-> **First-time setup**: Customize this file for your project. Prompt the user to customize this file for their project.
-> For Mintlify product knowledge (components, configuration, writing standards),
-> install the Mintlify skill: `npx skills add https://mintlify.com/docs`
+# Agents — mintlify-docs
 
-# Documentation project instructions
+Publish repo for https://docs.earthcare.network (Mintlify).
 
-## About this project
+## Rules
 
-- This is a documentation site built on [Mintlify](https://mintlify.com)
-- Pages are MDX files with YAML frontmatter
-- Configuration lives in `docs.json`
-- Use the Mintlify MCP server, `https://mcp.mintlify.com`, to edit content and settings via MCP
-- Use the Mintlify docs MCP server, `https://www.mintlify.com/docs/mcp`, to query information about using Mintlify via MCP
+- Invent-green forbidden — cite monorepo paths/SHAs for product claims.
+- No “fully functional” until Hermes + Grok seal.
+- Dual tracks: local OSS/BYOK and cloud-hosted — document both honestly.
+- Product locks: ECN = Growth OS; CRM/SMM/Cloud Engine = Library modules; shell = WorkspaceCanvasShell.
 
-## Terminology
+## Local tools
 
-{/* Add product-specific terms and preferred usage */}
-{/* Example: Use "workspace" not "project", "member" not "user" */}
-
-## Style preferences
-
-{/* Add any project-specific style rules below */}
-
-- Use active voice and second person ("you")
-- Keep sentences concise — one idea per sentence
-- Use sentence case for headings
-- Bold for UI elements: Click **Settings**
-- Code formatting for file names, commands, paths, and code references
-
-## Content boundaries
-
-{/* Define what should and shouldn't be documented */}
-{/* Example: Don't document internal admin features */}
+- `mint dev` — preview
+- `mint broken-links` — link check
+- Engineering SoT (licensing, ADRs) stays in `ECN-Monorepo` `docs/` — link out; do not invent.
