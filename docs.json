@@ -2,7 +2,7 @@
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
   "name": "Earth Care Network",
-  "description": "Agent-native infrastructure for the regenerative economy — directory, CRM, and a metered AI growth partner.",
+  "description": "Earth Care Network Growth OS — Membership, workspace shell, and app modules for regenerative operators.",
   "colors": {
     "primary": "#2F855A",
     "light": "#48BB78",
@@ -12,22 +12,31 @@
   "redirects": [
     { "source": "/affiliates/overview", "destination": "/ambassadors/overview" },
     { "source": "/affiliates/earn-with-ai", "destination": "/ambassadors/earn-with-ai" },
-    { "source": "/affiliates/getting-paid", "destination": "/ambassadors/getting-paid" }
+    { "source": "/affiliates/getting-paid", "destination": "/ambassadors/getting-paid" },
+    { "source": "/business/pricing", "destination": "/growth-os/membership" }
   ],
   "navigation": {
     "tabs": [
       {
-        "tab": "For business",
+        "tab": "Growth OS",
         "groups": [
           {
             "group": "Start here",
             "pages": [
               "index",
+              "growth-os/what-is-ecn",
+              "growth-os/membership",
+              "growth-os/library",
+              "growth-os/open-apps"
+            ]
+          },
+          {
+            "group": "More (legacy until later waves)",
+            "pages": [
               "business/overview",
               "business/how-it-works",
               "business/outcomes",
-              "business/trust",
-              "business/pricing"
+              "business/trust"
             ]
           },
           {
@@ -39,7 +48,7 @@
         ]
       },
       {
-        "tab": "For ambassadors",
+        "tab": "Ambassadors",
         "groups": [
           {
             "group": "Be an ambassador",
@@ -59,7 +68,7 @@
         ]
       },
       {
-        "tab": "For developers",
+        "tab": "Build & self-host",
         "groups": [
           {
             "group": "Get started",

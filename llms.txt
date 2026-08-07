@@ -1,13 +1,18 @@
 # Earth Care Network — Documentation
 
-> Agent-native infrastructure for the regenerative economy: a public directory of mission-aligned businesses, a full CRM + automation workspace, and Jaguar — a proactive, consultative AI growth partner that finds aligned buyers, talent, and capital using live buying signals. Every AI action is metered in credits at real cost-plus. Hosted = managed credits only; BYOK is a self-host/Community-edition capability. Two doors over one source of truth: a Business door (value/outcomes) and a Developer door (MCP/API/data model), sharing one Concepts glossary.
+> ECN is a Growth OS for regenerative operators. CRM, Cloud Engine, and SMM are modules — not the product. Hosted Membership: Free / Starter $29 / Growth $299 / Scale $999 (G11 sealed). Jaguar drafts; humans approve sends. Lead sources soft-say only: "We're building lead sources you can turn on and off." Open CRM / Library Install stay honesty-gated (no invent-green). Dual track: hosted Membership vs local OSS + BYOK. Docs use Clock A (works-as-marketed seals) vs Clock B (first public OSS packaging) — do not conflate.
 
-## For business
-- [What ECN does for you](https://docs.earthcare.network/business/overview): The energy-return value prop — point your time at prospects most likely to convert.
+## Growth OS
+- [Welcome](https://docs.earthcare.network/): Growth OS hub + honesty legend.
+- [What is ECN?](https://docs.earthcare.network/growth-os/what-is-ecn): Product vs modules · shell · SAY stance.
+- [Membership](https://docs.earthcare.network/growth-os/membership): Free / $29 / $299 / $999 hosted ladder (not Pro $9).
+
+## More (legacy business door)
+- [What ECN does for you](https://docs.earthcare.network/business/overview): Energy-return value prop (points to Growth OS canonical pages).
 - [Outcomes & case studies](https://docs.earthcare.network/business/outcomes): TerraLux (book consults) and 5D (find investors) outcome flows.
 - [How prospecting works (plain English)](https://docs.earthcare.network/business/how-it-works): Consult → ICP → signals → Prospect Score + why-now → you approve.
 - [Trust & transparency](https://docs.earthcare.network/business/trust): Open core, cost-plus pricing, human-approved outreach, portable data.
-- [What it costs](https://docs.earthcare.network/business/pricing): Usage-based cost-plus credits; or self-host for $0 to ECN.
+- [Credits / metering principles](https://docs.earthcare.network/business/pricing): Redirects to Membership for plan tiers; credits remain separate.
 
 ## For ambassadors
 - [Become an ambassador](https://docs.earthcare.network/ambassadors/overview): Bring regenerative businesses into the network; the right-way ethos; how you earn.
@@ -18,8 +23,8 @@
 ## Shared concepts
 - [Concepts & glossary](https://docs.earthcare.network/concepts/glossary): Shared vocabulary (buying signal, Prospect Score, managed credits, values alignment, affiliate/commission/tier) used across business, affiliate, and developer docs.
 
-## Get started (developers)
-- [Introduction](https://docs.earthcare.network/index): The two-door hub — business value and developer reference.
+## Build & self-host
+- [Introduction](https://docs.earthcare.network/index): Growth OS hub + builder pointers.
 - [Architecture](https://docs.earthcare.network/get-started/architecture): Layers 0–3 and the sacred AI Gateway that meters every call.
 - [Authentication](https://docs.earthcare.network/get-started/authentication): REST tokens (`Token …`) and MCP keys (`ecn_mcp_…`).
 - [Quickstart](https://docs.earthcare.network/get-started/quickstart): Connect Claude Code and run a prospecting search in <5 min.
